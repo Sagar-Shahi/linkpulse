@@ -220,6 +220,32 @@ def insights(report, trend, days):
     return lines
 
 
+def recommendations(report, days):
+    """Where to put more effort, and what to check first. Based on clicks only, so always a hint."""
+    items = []
+    growing = [r for r in report if r['status'] == 'up' and r['before'] >= MIN_BASELINE and r['clicks'] >= 2 * MIN_BASELINE]
+    if growing:
+        top = max(growing, key=lambda r: (r['difference'], r['name']))
+        items.append({'kind': 'invest', 'text': (
+            f"Put more into {top['name']}: clicks grew {top['percent_text'].lstrip('+')} ({top['before']} to {top['clicks']}) "
+            f"and {top['people']} different visitor{'s' if top['people'] != 1 else ''} came through "
+            f"{top['links']} link{'s' if top['links'] != 1 else ''}.")})
+    fresh = [r for r in report if r['status'] == 'new' and r['clicks'] >= 4 * MIN_BASELINE]
+    if fresh:
+        top = max(fresh, key=lambda r: (r['clicks'], r['name']))
+        items.append({'kind': 'watch', 'text': (
+            f"{top['name']} is new and already has {top['clicks']} clicks. Give it another {days} days before you decide.")})
+    falling = [r for r in report if r['status'] in ('down', 'stopped') and r['before'] >= MIN_BASELINE]
+    if falling:
+        worst = min(falling, key=lambda r: (r['difference'], r['name']))
+        items.append({'kind': 'review', 'text': (
+            f"Check {worst['name']} before spending more: it lost {abs(worst['difference'])} clicks ({worst['before']} to {worst['clicks']}).")})
+    if not items:
+        items.append({'kind': 'wait', 'text': (
+            f"Not enough history to recommend anything yet. A campaign needs at least {MIN_BASELINE} clicks in the earlier {days} days to be compared.")})
+    return items
+
+
 def nice_ceiling(value):
     """Round up to a tidy axis maximum: 4, 5, 10, 20, 50, 100, 200 ..."""
     if value <= 4:

@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard · LinkPulse{% endblock %}
+{% block title %}Overview · LinkPulse{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Dashboard</h1>
+    <h1>Overview</h1>
     <p class="muted">Clicks from real people across all your links.</p>
   </div>
   {% include 'partials/period.html' %}
@@ -16,7 +16,13 @@
   <a class="btn btn-primary" href="{% url 'links:create' %}">Create a link</a>
 </section>
 {% else %}
-{% include 'partials/stats.html' %}
+<dl class="stats">
+  <div class="stat"><dt>Clicks, last {{ days }} days</dt><dd>{{ stats.total }}</dd>
+    <dd class="stat-note">{% if trend.percent is None %}No earlier period to compare with{% else %}<span class="trend trend-{{ trend.status }}">{{ trend.percent_text }}</span> vs the previous {{ days }} days{% endif %}</dd></div>
+  <div class="stat"><dt>Unique visitors</dt><dd>{{ stats.unique_visitors }}</dd><dd class="stat-note">Counted per day. No IP address is stored.</dd></div>
+  <div class="stat"><dt>Active links</dt><dd>{{ active_links }}</dd><dd class="stat-note">{% if active_links == link_count %}All {{ link_count }} link{{ link_count|pluralize }} live{% else %}{{ link_count }} in total, the rest are paused or expired{% endif %}</dd></div>
+  <div class="stat"><dt>Clicks today</dt><dd>{{ stats.today }}</dd></div>
+</dl>
 
 {% if campaign_rows %}
 <section class="card">
@@ -40,12 +46,8 @@
   {% include 'partials/chart.html' %}
 </section>
 
-<div class="grid-3">
-  {% include 'partials/breakdown.html' with title='Where visitors came from' rows=referrers empty='No clicks in this period yet.' %}
-  {% include 'partials/breakdown.html' with title='Devices' rows=devices empty='No clicks in this period yet.' %}
-  {% include 'partials/breakdown.html' with title='Campaigns' rows=campaigns empty='Add a campaign name to your links to compare them here.' %}
-</div>
 
+<div class="grid-2">
 <section class="card">
   <div class="card-head">
     <h2 class="card-title">Top links, last {{ days }} days</h2>
@@ -67,5 +69,23 @@
   <p class="muted">No clicks in this period yet. Share one of your links to get started.</p>
   {% endif %}
 </section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Recent activity</h2>
+    <a href="{% url 'links:analytics' %}">More analytics</a>
+  </div>
+  {% if recent_clicks %}
+  <ul class="activity">
+    {% for click in recent_clicks %}
+    <li><a href="{% url 'links:detail' click.link_id %}">{{ click.link.title|default:click.link.code }}</a>
+      <span class="muted">{{ click.referrer_host|default:"direct or unknown" }} · {{ click.clicked_at|date:"M j, H:i" }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Clicks will appear here as they happen.</p>
+  {% endif %}
+</section>
+</div>
 {% endif %}
 {% endblock %}

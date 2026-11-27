@@ -358,3 +358,41 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--focus); out
   body { background: #fff; color: #000; }
   .card, .stat { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; }
 }
+
+/* Sidebar layout */
+.plain { display: contents; }
+.shell {
+  flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+  display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 32px; align-items: start;
+}
+.shell-main { min-width: 0; display: flex; flex-direction: column; gap: 20px; padding-block: 28px 48px; }
+.sidebar { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 2px; padding-block: 28px; }
+.sidebar a { color: var(--muted); text-decoration: none; padding: 9px 12px; border-radius: 8px; font-weight: 500; }
+.sidebar a:hover { background: var(--surface-2); color: var(--ink); }
+.sidebar a[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .sidebar { position: static; flex-direction: row; overflow-x: auto; padding-block: 10px 0; gap: 4px; }
+  .sidebar a { white-space: nowrap; }
+  .shell-main { padding-block: 16px 36px; }
+}
+
+/* Overview, QR page, settings, recommendations, link-ready card */
+.activity { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.activity li { display: flex; flex-direction: column; gap: 2px; }
+.qr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.qr-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.qr-tile .qr-img { width: 140px; height: 140px; }
+.qr-title { font-weight: 600; overflow-wrap: anywhere; }
+.ready-card { display: flex; gap: 24px; align-items: center; border-color: var(--accent); }
+.qr-big { width: 200px; height: 200px; }
+.short-url { overflow-wrap: anywhere; }
+.settings-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 12px; border-top: 1px solid var(--line); }
+.settings-row p { margin: 4px 0 0; }
+.settings-list .card-title { margin-bottom: 4px; }
+.recs { list-style: none; padding-left: 0; }
+.rec { padding-left: 12px; border-left: 3px solid var(--line); }
+.rec-invest { border-left-color: var(--good); }
+.rec-review { border-left-color: var(--warn); }
+@media (max-width: 560px) { .ready-card, .settings-row { flex-direction: column; align-items: flex-start; } }

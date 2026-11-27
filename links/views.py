@@ -50,6 +50,11 @@ def _with_click_counts(queryset):
     return queryset.annotate(total_clicks=Count('clicks', filter=HUMAN))
 
 
+def _live(queryset):
+    """Links that visitors can use right now: switched on and not expired."""
+    return queryset.filter(is_active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now()))
+
+
 def _short_url(request, link):
     return request.build_absolute_uri(reverse('links:redirect', args=[link.code]))
 
@@ -85,13 +90,14 @@ def redirect_view(request, code):
 
 @login_required
 def dashboard(request):
+    """Overview: the few numbers worth a glance, where campaigns stand, and what just happened."""
     days = _period(request)
     clicks = Click.objects.filter(link__owner=request.user)
-    stats = analytics.summary(clicks, days)
     since = analytics.since(days)
+    links = _own_links(request.user)
 
     top_links = (
-        _own_links(request.user)
+        links
         .annotate(period_clicks=Count('clicks', filter=HUMAN & Q(clicks__clicked_at__date__gte=since)))
         .filter(period_clicks__gt=0)
         .order_by('-period_clicks', '-created_at')[:5]
@@ -99,18 +105,43 @@ def dashboard(request):
     context = {
         'days': days,
         'periods': PERIODS,
-        'stats': stats,
+        'stats': analytics.summary(clicks, days),
+        'trend': analytics.overall_trend(clicks, days),
+        'chart': analytics.bar_chart(analytics.daily_series(clicks, days)),
+        'campaign_rows': analytics.campaign_report(clicks, days)[:3],
+        'top_links': top_links,
+        'recent_clicks': analytics.human(clicks).select_related('link')[:8],
+        'link_count': links.count(),
+        'active_links': _live(links).count(),
+    }
+    return render(request, 'links/dashboard.html', context)
+
+
+@login_required
+@require_safe
+def analytics_page(request):
+    """Analytics: where visitors come from and on what devices, across every link."""
+    days = _period(request)
+    clicks = Click.objects.filter(link__owner=request.user)
+    return render(request, 'links/analytics.html', {
+        'days': days,
+        'periods': PERIODS,
+        'stats': analytics.summary(clicks, days),
         'chart': analytics.bar_chart(analytics.daily_series(clicks, days)),
         'referrers': analytics.top_referrers(clicks, days),
         'devices': analytics.device_breakdown(clicks, days),
         'campaigns': analytics.top_campaigns(clicks, days),
-        'campaign_rows': analytics.campaign_report(clicks, days)[:3],
-        'trend': analytics.overall_trend(clicks, days),
-        'top_links': top_links,
         'link_count': _own_links(request.user).count(),
-        'recent_links': _own_links(request.user)[:5],
-    }
-    return render(request, 'links/dashboard.html', context)
+    })
+
+
+@login_required
+@require_safe
+def qr_codes(request):
+    """Every link's QR code on one page, ready to download and print."""
+    links = _own_links(request.user).order_by('-created_at', '-pk')
+    page = Paginator(links, 12).get_page(request.GET.get('page'))
+    return render(request, 'links/qr_codes.html', {'page': page, 'total_links': links.count()})
 
 
 @login_required
@@ -127,6 +158,7 @@ def campaigns(request):
         'report': report,
         'trend': trend,
         'insights': analytics.insights(report, trend, days),
+        'recommendations': analytics.recommendations(report, days),
         'losing': analytics.losing_links(_own_links(request.user), days),
         'link_count': _own_links(request.user).count(),
     })
@@ -158,6 +190,7 @@ def demo(request):
     report, trend, insights, losing = demo_data.sample_report()
     return render(request, 'links/demo.html', {
         'days': 30, 'report': report, 'trend': trend, 'insights': insights, 'losing': losing, 'demo': True,
+        'recommendations': analytics.recommendations(report, 30),
     })
 
 
@@ -226,7 +259,7 @@ def link_create(request):
         link.owner = request.user
         link.save()
         messages.success(request, 'Your short link is ready.')
-        return redirect('links:detail', pk=link.pk)
+        return redirect(reverse('links:detail', args=[link.pk]) + '?new=1')
     return render(request, 'links/link_form.html', {'form': form, 'editing': False})
 
 
@@ -245,6 +278,7 @@ def link_detail(request, pk):
         'referrers': analytics.top_referrers(clicks, days),
         'devices': analytics.device_breakdown(clicks, days),
         'recent_clicks': analytics.human(clicks)[:10],
+        'just_created': request.GET.get('new') == '1',
     }
     return render(request, 'links/link_detail.html', context)
 

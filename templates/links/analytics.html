@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Analytics · LinkPulse{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Analytics</h1>
+    <p class="muted">Where visitors come from and what they use, across all your links. Clicks from real people only.</p>
+  </div>
+  {% include 'partials/period.html' %}
+</div>
+
+{% if link_count == 0 %}
+<section class="card empty-state">
+  <h2 class="card-title">Nothing to analyse yet</h2>
+  <p class="muted">Create a link and share it. Visits show up here.</p>
+  <a class="btn btn-primary" href="{% url 'links:create' %}">Create a link</a>
+</section>
+{% else %}
+{% include 'partials/stats.html' %}
+
+<section class="card">
+  <h2 class="card-title">Clicks per day</h2>
+  {% include 'partials/chart.html' %}
+</section>
+
+<div class="grid-3">
+  {% include 'partials/breakdown.html' with title='Where visitors came from' rows=referrers empty='No clicks in this period yet.' %}
+  {% include 'partials/breakdown.html' with title='Devices' rows=devices empty='No clicks in this period yet.' %}
+  {% include 'partials/breakdown.html' with title='Campaigns' rows=campaigns empty='Add a campaign name to your links to compare them here.' %}
+</div>
+<p class="muted small">LinkPulse does not store IP addresses, so it cannot show countries. Devices and referrers are enough to decide where to promote.</p>
+{% endif %}
+{% endblock %}

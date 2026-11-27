@@ -32,6 +32,20 @@
   </div>
 </section>
 
+{% if just_created %}
+<section class="card ready-card" aria-labelledby="ready-title">
+  <img class="qr-img qr-big" src="{% url 'links:qr' link.pk %}" width="200" height="200" alt="QR code for {{ short_url }}">
+  <div>
+    <h2 class="card-title" id="ready-title">Your link is ready to share</h2>
+    <p class="muted">Copy the short link, or print the QR code on a flyer or poster. Both lead to the same place and both are counted.</p>
+    <p><code class="short-url">{{ short_url }}</code></p>
+    <div class="form-actions">
+      <a class="btn btn-primary btn-small" href="{% url 'links:qr' link.pk %}?download=1">Download QR code (SVG)</a>
+      <a class="btn btn-quiet btn-small" href="{% url 'links:create' %}">Create another link</a>
+    </div>
+  </div>
+</section>
+{% else %}
 <section class="card qr-card">
   <img class="qr-img" src="{% url 'links:qr' link.pk %}" width="160" height="160" alt="QR code for {{ short_url }}">
   <div>
@@ -40,6 +54,7 @@
     <a class="btn btn-quiet btn-small" href="{% url 'links:qr' link.pk %}?download=1">Download SVG</a>
   </div>
 </section>
+{% endif %}
 
 <section class="card health-card">
   <div>

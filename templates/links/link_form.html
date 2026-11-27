@@ -55,6 +55,8 @@
     </div>
   </fieldset>
 
+  {% if not editing %}<p class="muted small">After you create the link you get its QR code straight away, ready to download and print.</p>{% endif %}
+
   <div class="form-actions">
     <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Create short link{% endif %}</button>
     <a class="btn btn-quiet" href="{% if editing %}{% url 'links:detail' link.pk %}{% else %}{% url 'links:list' %}{% endif %}">Cancel</a>

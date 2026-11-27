@@ -20,12 +20,6 @@
         <span>LinkPulse</span>
       </a>
       {% if user.is_authenticated %}
-      <nav class="nav" aria-label="Main">
-        <a href="{% url 'links:dashboard' %}" {% if view == 'links:dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
-        <a href="{% url 'links:list' %}" {% if view == 'links:list' or view == 'links:detail' or view == 'links:edit' %}aria-current="page"{% endif %}>Links</a>
-        <a href="{% url 'links:campaigns' %}" {% if view == 'links:campaigns' %}aria-current="page"{% endif %}>Campaigns</a>
-        <a href="{% url 'accounts:api-keys' %}" {% if view == 'accounts:api-keys' or view == 'accounts:api-key-create' %}aria-current="page"{% endif %}>API</a>
-      </nav>
       <div class="topbar-actions">
         <a class="btn btn-primary btn-small" href="{% url 'links:create' %}">New link</a>
         <details class="account-menu">
@@ -45,12 +39,25 @@
       {% endif %}
     </div>
   </header>
-  {% endwith %}
 
-  <main id="main" class="container">
-    {% include 'partials/messages.html' %}
-    {% block content %}{% endblock %}
-  </main>
+  <div class="{% if user.is_authenticated %}shell{% else %}plain{% endif %}">
+    {% if user.is_authenticated %}
+    <nav class="sidebar" aria-label="Main">
+      <a href="{% url 'links:dashboard' %}" {% if view == 'links:dashboard' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'links:list' %}" {% if view == 'links:list' or view == 'links:detail' or view == 'links:edit' or view == 'links:create' %}aria-current="page"{% endif %}>Links</a>
+      <a href="{% url 'links:campaigns' %}" {% if view == 'links:campaigns' %}aria-current="page"{% endif %}>Campaigns</a>
+      <a href="{% url 'links:analytics' %}" {% if view == 'links:analytics' %}aria-current="page"{% endif %}>Analytics</a>
+      <a href="{% url 'links:qrcodes' %}" {% if view == 'links:qrcodes' %}aria-current="page"{% endif %}>QR codes</a>
+      <a href="{% url 'accounts:api-keys' %}" {% if view == 'accounts:api-keys' or view == 'accounts:api-key-create' %}aria-current="page"{% endif %}>API &amp; developers</a>
+      <a href="{% url 'accounts:settings' %}" {% if view == 'accounts:settings' or view == 'accounts:password-change' %}aria-current="page"{% endif %}>Settings</a>
+    </nav>
+    {% endif %}
+    <main id="main" class="{% if user.is_authenticated %}shell-main{% else %}container{% endif %}">
+      {% include 'partials/messages.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% endwith %}
 
   <footer class="site-footer">
     <div class="container footer-inner">

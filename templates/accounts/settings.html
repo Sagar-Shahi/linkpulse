@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Settings · LinkPulse{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="muted">Signed in as <strong>{{ user.username }}</strong>{% if user.email %} ({{ user.email }}){% endif %}.</p>
+  </div>
+</div>
+
+<section class="card settings-list">
+  <h2 class="card-title">Security</h2>
+  <div class="settings-row">
+    <div><strong>Password</strong><p class="muted">Use a long, unique password. LinkPulse stores it hashed with Argon2.</p></div>
+    <a class="btn btn-quiet btn-small" href="{% url 'accounts:password-change' %}">Change password</a>
+  </div>
+</section>
+
+<section class="card settings-list">
+  <h2 class="card-title">Your data</h2>
+  <div class="settings-row">
+    <div><strong>Links</strong><p class="muted">Every link with its click count, as a CSV file.</p></div>
+    <a class="btn btn-quiet btn-small" href="{% url 'links:export' %}">Export links (CSV)</a>
+  </div>
+  <div class="settings-row">
+    <div><strong>Campaign report</strong><p class="muted">The last 30 days compared with the 30 days before, as a CSV file.</p></div>
+    <a class="btn btn-quiet btn-small" href="{% url 'links:campaigns-export' %}?days=30">Export campaigns (CSV)</a>
+  </div>
+</section>
+
+<section class="card settings-list">
+  <h2 class="card-title">Developers</h2>
+  <div class="settings-row">
+    <div><strong>API keys</strong><p class="muted">Create and revoke keys for your own scripts.</p></div>
+    <a class="btn btn-quiet btn-small" href="{% url 'accounts:api-keys' %}">Manage API keys</a>
+  </div>
+</section>
+
+<section class="card settings-list">
+  <h2 class="card-title">Session</h2>
+  <div class="settings-row">
+    <div><strong>Log out</strong><p class="muted">End this session on this device.</p></div>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-quiet btn-small" type="submit">Log out</button></form>
+  </div>
+</section>
+{% endblock %}

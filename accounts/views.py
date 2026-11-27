@@ -113,3 +113,9 @@ def api_key_revoke(request, pk):
         key.revoke()
         messages.success(request, f'The key "{key.name}" was revoked. It no longer works.')
     return redirect('accounts:api-keys')
+
+
+@login_required
+def settings_page(request):
+    """One place for account, security, data and developer links."""
+    return render(request, 'accounts/settings.html')

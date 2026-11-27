@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}QR codes · LinkPulse{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>QR codes</h1>
+    <p class="muted">One for every short link. Print them on flyers, posters or receipts. Scans open the short link, so they are counted like any click.</p>
+  </div>
+  <a class="btn btn-primary btn-small" href="{% url 'links:create' %}">New link</a>
+</div>
+
+{% if page.object_list %}
+<ul class="qr-grid">
+  {% for link in page.object_list %}
+  <li class="card qr-tile">
+    <img class="qr-img" src="{% url 'links:qr' link.pk %}" width="140" height="140" alt="QR code for /r/{{ link.code }}" loading="lazy">
+    <a class="qr-title" href="{% url 'links:detail' link.pk %}">{{ link.title|default:link.code }}</a>
+    <span class="muted small">/r/{{ link.code }}</span>
+    <a class="btn btn-quiet btn-small" href="{% url 'links:qr' link.pk %}?download=1">Download SVG</a>
+  </li>
+  {% endfor %}
+</ul>
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn btn-quiet btn-small" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-quiet btn-small" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<section class="card empty-state">
+  <h2 class="card-title">No links yet</h2>
+  <p class="muted">Create a short link and its QR code appears here automatically.</p>
+  <a class="btn btn-primary" href="{% url 'links:create' %}">Create a link</a>
+</section>
+{% endif %}
+{% endblock %}

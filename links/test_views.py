@@ -19,6 +19,7 @@ class LoginRequiredTests(TestCase):
             reverse('links:detail', args=[link.pk]), reverse('links:edit', args=[link.pk]),
             reverse('links:delete', args=[link.pk]), reverse('links:toggle', args=[link.pk]),
             reverse('links:campaigns'), reverse('links:qr', args=[link.pk]),
+            reverse('links:analytics'), reverse('links:qrcodes'), reverse('accounts:settings'),
         ]
         for url in urls:
             with self.subTest(url=url):
@@ -79,7 +80,7 @@ class CreateLinkTests(LinkTestCase):
     def test_creating_a_link_tidies_the_tags_and_sets_the_owner(self):
         response = self._post()
         link = Link.objects.get()
-        self.assertRedirects(response, reverse('links:detail', args=[link.pk]))
+        self.assertRedirects(response, reverse('links:detail', args=[link.pk]) + '?new=1')
         self.assertEqual(link.owner, self.user)
         self.assertEqual((link.utm_source, link.utm_medium, link.utm_campaign), ('facebook', 'social', 'tihar-offer-2026'))
         self.assertEqual(len(link.code), 8)

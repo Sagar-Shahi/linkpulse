@@ -13,6 +13,16 @@
 </section>
 {% endif %}
 
+{% if recommendations %}
+<section class="card">
+  <h2 class="card-title">Where to put your effort</h2>
+  <ul class="insights recs">
+    {% for item in recommendations %}<li class="rec rec-{{ item.kind }}">{{ item.text }}</li>{% endfor %}
+  </ul>
+  <p class="muted small">LinkPulse sees clicks, not sales. Treat this as a hint, then check your own results before you spend more.</p>
+</section>
+{% endif %}
+
 <section class="card">
   <h2 class="card-title">Campaign comparison</h2>
   <div class="table-wrap">
